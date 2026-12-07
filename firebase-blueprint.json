@@ -1,0 +1,233 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private player profile, wallet balances, and cumulative match stats.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "username": { "type": "string" },
+        "mobileNumber": { "type": "string" },
+        "email": { "type": "string" },
+        "inGameName": { "type": "string" },
+        "inGameUid": { "type": "string" },
+        "referralCode": { "type": "string" },
+        "referredBy": { "type": "string" },
+        "profileCompleted": { "type": "boolean" },
+        "depositBalance": { "type": "integer" },
+        "winBalance": { "type": "integer" },
+        "matchesPlayed": { "type": "integer" },
+        "totalKills": { "type": "integer" },
+        "totalEarning": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "firstName", "lastName", "username", "mobileNumber", "email", "inGameName", "inGameUid", "referralCode", "profileCompleted", "depositBalance", "winBalance", "matchesPlayed", "totalKills", "totalEarning", "createdAt", "updatedAt"]
+    },
+    "JoinedContest": {
+      "title": "JoinedContest",
+      "description": "Record of a contest joined by a user for My Matches filtering.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "contestId": { "type": "string" },
+        "matchTitle": { "type": "string" },
+        "matchNumber": { "type": "string" },
+        "gameMode": { "type": "string" },
+        "inGameName": { "type": "string" },
+        "inGameUid": { "type": "string" },
+        "entryFee": { "type": "integer" },
+        "status": { "type": "string", "enum": ["ongoing", "upcoming", "completed"] },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "contestId", "matchTitle", "matchNumber", "gameMode", "inGameName", "inGameUid", "entryFee", "status", "joinedAt", "updatedAt"]
+    },
+    "WalletTransaction": {
+      "title": "WalletTransaction",
+      "description": "Immutable wallet credit or debit ledger entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": { "type": "string", "enum": ["credit", "debit"] },
+        "amount": { "type": "integer" },
+        "balanceAfter": { "type": "integer" },
+        "description": { "type": "string" },
+        "referenceId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "amount", "balanceAfter", "description", "referenceId", "createdAt"]
+    },
+    "UserNotification": {
+      "title": "UserNotification",
+      "description": "Notification item for Room ID/Password releases and deposit status updates.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "category": { "type": "string", "enum": ["room_release", "deposit", "match", "system"] },
+        "referenceId": { "type": "string" },
+        "readStatus": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "message", "category", "referenceId", "readStatus", "createdAt"]
+    },
+    "DepositRequest": {
+      "title": "DepositRequest",
+      "description": "UPI deposit request submitted with 12-digit UTR for admin approval.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "depositRequestId": { "type": "string" },
+        "amount": { "type": "integer" },
+        "utrNumber": { "type": "string" },
+        "upiId": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "adminNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "username", "depositRequestId", "amount", "utrNumber", "upiId", "status", "createdAt", "updatedAt"]
+    },
+    "WithdrawalRequest": {
+      "title": "WithdrawalRequest",
+      "description": "Player withdrawal request from Win Balance.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "amount": { "type": "integer" },
+        "upiId": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "username", "amount", "upiId", "status", "createdAt", "updatedAt"]
+    },
+    "Contest": {
+      "title": "Contest",
+      "description": "Esports tournament match listing with rules, prize breakdown, spots, and room credentials.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "matchNumber": { "type": "string" },
+        "gameMode": { "type": "string" },
+        "status": { "type": "string", "enum": ["ongoing", "upcoming", "resulted"] },
+        "dateTimeLabel": { "type": "string" },
+        "scheduledAtMillis": { "type": "integer" },
+        "prizePool": { "type": "integer" },
+        "perKill": { "type": "integer" },
+        "entryFee": { "type": "integer" },
+        "matchType": { "type": "string" },
+        "entryPerPlayer": { "type": "string" },
+        "mapName": { "type": "string" },
+        "maxSpots": { "type": "integer" },
+        "joinedSpots": { "type": "integer" },
+        "bannedGuns": { "type": "string" },
+        "bannedCharacters": { "type": "string" },
+        "minLevel": { "type": "integer" },
+        "roomReleaseMinutes": { "type": "integer" },
+        "recordingRequired": { "type": "boolean" },
+        "antiTeamingRule": { "type": "string" },
+        "roomId": { "type": "string" },
+        "roomPassword": { "type": "string" },
+        "roomReleased": { "type": "boolean" },
+        "bannerImageUrl": { "type": "string" },
+        "winnerName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "matchNumber", "gameMode", "status", "dateTimeLabel", "scheduledAtMillis", "prizePool", "perKill", "entryFee", "matchType", "entryPerPlayer", "mapName", "maxSpots", "joinedSpots", "bannedGuns", "bannedCharacters", "minLevel", "roomReleaseMinutes", "recordingRequired", "antiTeamingRule", "roomId", "roomPassword", "roomReleased", "createdAt", "updatedAt"]
+    },
+    "ContestParticipant": {
+      "title": "ContestParticipant",
+      "description": "Player registration entry inside a tournament contest.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "contestId": { "type": "string" },
+        "username": { "type": "string" },
+        "inGameName": { "type": "string" },
+        "inGameUid": { "type": "string" },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "contestId", "username", "inGameName", "inGameUid", "joinedAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public non-PII leaderboard statistics per player.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "matchesPlayed": { "type": "integer" },
+        "totalKills": { "type": "integer" },
+        "totalEarning": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "username", "matchesPlayed", "totalKills", "totalEarning", "updatedAt"]
+    },
+    "AppPaymentConfig": {
+      "title": "AppPaymentConfig",
+      "description": "Admin-configured UPI ID, QR code URL, deposit limits, and support links.",
+      "type": "object",
+      "properties": {
+        "upiId": { "type": "string" },
+        "payeeName": { "type": "string" },
+        "qrImageUrl": { "type": "string" },
+        "minDeposit": { "type": "integer" },
+        "maxDeposit": { "type": "integer" },
+        "supportWhatsApp": { "type": "string" },
+        "supportTelegram": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["upiId", "payeeName", "qrImageUrl", "minDeposit", "maxDeposit", "supportWhatsApp", "supportTelegram", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Private user profile, wallet balances, and stats"
+    },
+    "/users/{userId}/joined_contests/{contestId}": {
+      "schema": "JoinedContest",
+      "description": "User-scoped joined matches"
+    },
+    "/users/{userId}/wallet_transactions/{txId}": {
+      "schema": "WalletTransaction",
+      "description": "User-scoped wallet transaction ledger"
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": "UserNotification",
+      "description": "User-scoped real-time notifications"
+    },
+    "/deposits/{depositId}": {
+      "schema": "DepositRequest",
+      "description": "UPI deposit requests awaiting or completed by admin"
+    },
+    "/withdrawals/{withdrawalId}": {
+      "schema": "WithdrawalRequest",
+      "description": "Win-balance withdrawal requests"
+    },
+    "/contests/{contestId}": {
+      "schema": "Contest",
+      "description": "Public tournament contest catalog and live room releases"
+    },
+    "/contests/{contestId}/participants/{userId}": {
+      "schema": "ContestParticipant",
+      "description": "Participants registered for a contest"
+    },
+    "/leaderboard/{userId}": {
+      "schema": "LeaderboardEntry",
+      "description": "Public top players leaderboard (no PII)"
+    },
+    "/app_config/{configId}": {
+      "schema": "AppPaymentConfig",
+      "description": "Dynamic admin-managed payment and support configuration"
+    }
+  }
+}

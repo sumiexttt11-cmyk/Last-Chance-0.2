@@ -1,0 +1,8 @@
+{
+  "name": "Last Chance",
+  "description": "Esports tournament app with real-time match rooms, wallet, UPI deposits, and leaderboards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
