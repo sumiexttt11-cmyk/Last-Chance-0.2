@@ -18,11 +18,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Java 17
+      - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
       - name: Verify Java environment
         run: |
@@ -48,6 +48,15 @@ jobs:
             echo "ERROR: Java 17 or newer is required, but detected Java $MAJOR_VERSION ($VERSION_RAW)." >&2
             exit 1
           fi
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 36.1 & Build Tools
+        run: |
+          set -euo pipefail
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager --install "platform-tools" "platforms;android-36" "platforms;android-36.1" "build-tools;36.0.0"
 
       - name: Set up Gradle 9.3.1
         uses: gradle/actions/setup-gradle@v4
@@ -92,13 +101,13 @@ jobs:
             echo "ERROR: ./debug.keystore was not found after creation." >&2
             exit 1
           fi
-          KEYSTORE_SHA1="$("$KEYTOOL_BIN" -list -v -keystore ./debug.keystore -alias androiddebugkey -storepass android 2>/dev/null | sed -n 's/.*SHA1: //p' | head -n 1)"
+          KEYSTORE_SHA1="$("$KEYTOOL_BIN" -list -v -keystore ./debug.keystore -alias androiddebugkey -storepass android 2>/dev/null | grep -oE '([0-9A-F]{2}:){19}[0-9A-F]{2}' | head -n 1 || true)"
           echo "keystore_sha1=${KEYSTORE_SHA1}" >> "$GITHUB_OUTPUT"
           echo "keystore_source=${KEYSTORE_SOURCE}" >> "$GITHUB_OUTPUT"
           echo "Debug keystore verified (${KEYSTORE_SOURCE}, SHA1=${KEYSTORE_SHA1})."
 
       - name: Build debug APK
-        run: gradle :app:assembleDebug --stacktrace --no-daemon
+        run: gradle :app:assembleDebug --stacktrace --no-daemon --no-configuration-cache --max-workers=2 "-Dorg.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8"
 
       - name: Verify debug APK
         run: |
